@@ -459,50 +459,32 @@ PR_INT32 EmvL2_Init(){
     return PR_NORMAL;
 }
 
-void led_disp_nfc_success_prompt()
-{
-    OsLed(0,0,0,1);
-    OsSleep(30);
-    OsLed(0,0,1,1);
-    OsSleep(30);
-    OsLed(0,1,1,1);
-    OsSleep(30);
-    OsLed(0,0,0,0);
-}
-
-void led_disp_nfc_fail_prompt()
-{
-    OsLed(0,0,0,1);
-    OsSleep(30);
-    OsLed(0,0,1,1);
-    OsSleep(30);
-    OsLed(1,1,1,1);
-    OsSleep(30);
-    OsLed(0,0,0,0);
-}
 PR_INT32 EmvL2_Proc(EmvTransParams_t emvTransParams){
     EMV_L2_Return nEmvRet = APP_RC_START;
 	int ret = PR_FAILD;
 
     nEmvRet = Emv_Process(emvTransParams);
-	if(emvTransParams.icc_type == CONTACTLESS_ICC && nEmvRet == APP_RC_COMPLETED)
+	if(emvTransParams.icc_type == CONTACTLESS_ICC && nEmvRet == APP_RC_COMPLETED) // NFC OLINE PROCESSING
 	{
-		led_disp_nfc_success_prompt();
 		// do contactless trans online request
 		EmvOnlineData_t emvOnlineData;
 		memset(&emvOnlineData,0,sizeof(EmvOnlineData_t));
 		ret = onlineProcess(&emvOnlineData);
-		if(ret == PR_NORMAL)
+		if(ret == PR_NORMAL && memcmp(emvOnlineData.iccResponse,"00",2) == 0)
 		{
 			if(Emv_CheckContactlessDoubleTap(&emvOnlineData))
-				ret = Emv_SetContactlessOnlineResult(KERNEL_POLL_CTL_MODE,&emvOnlineData);
+			{
+				nEmvRet = Emv_SetContactlessOnlineResult(KERNEL_POLL_CTL_MODE,&emvOnlineData);
+				if(nEmvRet != APP_RC_COMPLETED)
+				{
+					nEmvRet = APP_RC_TRANS_REVERSEL;
+				}
+			}
+			else
+				nEmvRet = APP_RC_COMPLETED;
 		}
-
-		if(ret == PR_NORMAL)
-			nEmvRet = APP_RC_COMPLETED;
 		else
-			nEmvRet = APP_RC_TERMINAL;
-		
+			nEmvRet = APP_RC_EMV_DENAIL;
 	}
 #ifdef CFG_OFFLINE_TEST	
 		nEmvRet = APP_RC_COMPLETED;

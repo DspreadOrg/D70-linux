@@ -28,6 +28,9 @@ static const char *EMV_RETURN_CODE[] =
 	"APP_RC_NFC_MULTI_CARD",
 	"APP_RC_NFC_TRY_AGAIN",
 	"APP_RC_TRANS_REVERSEL",
+    "APP_RC_TIMEOUT",
+    "APP_RC_NFC_DENIAL",
+    "APP_RC_NFC_OFFLINE_APPROVE",
 	"APP_RC_NUMS",
 };
 #endif
@@ -237,7 +240,7 @@ PR_INT32 Emv_Auth(PR_INT8* pszAmount,PR_INT32 nRetSwipeType){
         emvTransParams.icc_type = CONTACTLESS_ICC;
     }
     else{
-        return -1;
+        return APP_RC_TERMINAL;
     }
     nEmvRet = EmvL2_Proc(emvTransParams);
     return nEmvRet;
@@ -311,6 +314,9 @@ void read_cards_process(u32 cardsSupported){
         g_transactionData.nStatus = nEmvRet;
         switch(nEmvRet)
         {
+            case APP_RC_NFC_OFFLINE_APPROVE:
+                GuiEventRegister(LCD_DISP_TRADE_SUCCESS);
+                break;
             case APP_RC_COMPLETED:
                 GuiEventRegister(LCD_DISP_TRADE_SUCCESS);
                 break;
@@ -329,6 +335,8 @@ void read_cards_process(u32 cardsSupported){
                 break;
 
             case APP_RC_EMV_DENAIL:
+            case APP_RC_EMV_GAC2_DENAIL:
+            case APP_RC_NFC_DENIAL:
                 GuiEventRegister(LCD_DISP_DECLINED_DISP);
                 break;
 
