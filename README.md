@@ -9,7 +9,7 @@ The Qpos lvgl_demo is a standalone POS solution with connectivity capabilities v
 # Project Architecture
 
 ```
-qpos-linux/
+D70-linux/
 ├── app-demo/              # Main demonstration application
 │   ├── linux_pos_app/     # Application layer code
 │   │   ├── lib            # sdk and emv libraries
