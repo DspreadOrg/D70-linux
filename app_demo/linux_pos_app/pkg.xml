@@ -1,0 +1,13 @@
+<?xml  version="1.0"  encoding="utf-8"?>
+	<pkg schema="2"  version="V1.1">
+	<pkg_type>POS_APP</pkg_type>
+	<pkg_param>ONLY_RUN</pkg_param>
+	<pkg_name>linux_pos_app/LVGL_UI</pkg_name>
+	<pkg_version>V1.0.0-231215</pkg_version>
+	<pkg_framwork_version>V0.1</pkg_framwork_version>
+	<pkg_icon>1.bmp</pkg_icon>
+	<pkg_launcher>linux_pos_app</pkg_launcher>
+	<pkg_permission>APP_UI/PRINTER/MARGECARD</pkg_permission>
+	<pkg_customer>v1:a60575d9a16f3a1e092fa1a500d21ad0d18b8cbc9ca292c8d4ef44c8ac12f720</pkg_customer>
+	<pkg_arch>mips</pkg_arch>
+	</pkg>
